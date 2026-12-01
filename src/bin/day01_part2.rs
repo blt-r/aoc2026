@@ -10,7 +10,7 @@ fn main() {
         }
     };
 
-    let input = std::fs::read_to_string("inputs/01").unwrap();
+    let input = std::fs::read_to_string("inputs/day01").unwrap();
     let mut counts = vec![0_usize; 1000];
 
     for id in input.split_terminator('\n') {
@@ -25,7 +25,7 @@ fn main() {
     }
 
     println!(
-        "Product of three least common IDs: {}",
+        "{}",
         least_common[0].0 * least_common[1].0 * least_common[2].0
     );
 }
