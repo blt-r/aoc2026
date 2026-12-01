@@ -1,16 +1,6 @@
 fn main() -> anyhow::Result<()> {
-    let mut most_common = [(0, 0), (0, 0), (0, 0)];
+    let mut most_common = [(0, 0); 3];
     let mut insert_common = |id, count| {
-        for i in 0..most_common.len() {
-            if most_common[i].0 == id {
-                most_common[i] = (id, count);
-                if i != 0 && count > most_common[i - 1].1 {
-                    most_common.swap(i - 1, i);
-                }
-                return;
-            }
-        }
-
         for i in 0..most_common.len() {
             if count > most_common[i].1 {
                 most_common[i..].rotate_right(1);
@@ -26,7 +16,12 @@ fn main() -> anyhow::Result<()> {
     for id in input.split_terminator('\n') {
         let id: usize = id.parse()?;
         counts[id] += 1;
-        insert_common(id, counts[id]);
+    }
+
+    for id in 0..counts.len() {
+        if counts[id] != 0 {
+            insert_common(id, counts[id]);
+        }
     }
 
     println!(
