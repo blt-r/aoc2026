@@ -1,4 +1,4 @@
-fn main() -> anyhow::Result<()> {
+fn main() {
     let mut most_common = [(0, 0); 3];
     let mut insert_common = |id, count| {
         for i in 0..most_common.len() {
@@ -10,11 +10,11 @@ fn main() -> anyhow::Result<()> {
         }
     };
 
-    let input = std::fs::read_to_string("inputs/01")?;
+    let input = std::fs::read_to_string("inputs/01").unwrap();
     let mut counts = vec![0_usize; 1000];
 
     for id in input.split_terminator('\n') {
-        let id: usize = id.parse()?;
+        let id: usize = id.parse().unwrap();
         counts[id] += 1;
     }
 
@@ -28,6 +28,4 @@ fn main() -> anyhow::Result<()> {
         "Product of three most common IDs: {}",
         most_common[0].0 * most_common[1].0 * most_common[2].0
     );
-
-    Ok(())
 }
