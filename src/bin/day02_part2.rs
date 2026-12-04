@@ -6,7 +6,7 @@ fn main() {
         b'b' => 4,
         b'v' => 5,
         b'r' => 6,
-        _ => unreachable!(),
+        _ => panic!(),
     } as usize;
 
     let program = std::fs::read("inputs/day02").unwrap();

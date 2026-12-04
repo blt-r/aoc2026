@@ -2,7 +2,7 @@ fn main() {
     let is_tree = |byte| match byte {
         b'.' => false,
         b'#' => true,
-        _ => unreachable!(),
+        _ => panic!(),
     };
 
     let forest = std::fs::read_to_string("inputs/day03")
