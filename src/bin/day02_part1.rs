@@ -7,20 +7,20 @@ fn main() {
         b'b' => 4,
         b'v' => 5,
         _ => unreachable!(),
-    } as u8;
+    } as usize;
 
     let program = std::fs::read("inputs/day02").unwrap();
 
     let mut current = 0;
-    let mut total_dist: usize = 0;
+    let mut total_dist = 0;
 
     for &color in &program {
         let next = color_order(color);
-        let mut dist = next as i8 - current as i8;
-        if dist <= 0 {
-            dist += 6;
-        }
-        total_dist += dist as usize;
+        let dist = match next <= current {
+            true => next + 6 - current,
+            false => next - current,
+        };
+        total_dist += dist;
         current = next;
     }
 
