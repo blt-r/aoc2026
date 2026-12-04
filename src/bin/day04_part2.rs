@@ -21,7 +21,7 @@ fn main() {
             .unwrap_or(barcode.len())
     };
 
-    let barcode: Vec<u8> = std::fs::read("./inputs/day04")
+    let barcode: Vec<u8> = std::fs::read("inputs/day04")
         .unwrap()
         .into_iter()
         .filter(|&c| c != b'\n')

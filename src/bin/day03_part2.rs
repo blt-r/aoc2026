@@ -5,7 +5,7 @@ fn main() {
         _ => unreachable!(),
     };
 
-    let forest = std::fs::read_to_string("./inputs/day03")
+    let forest = std::fs::read_to_string("inputs/day03")
         .unwrap()
         .split_terminator('\n')
         .map(|row| row.bytes().map(is_tree).collect::<Vec<bool>>())

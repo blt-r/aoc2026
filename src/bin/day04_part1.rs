@@ -21,7 +21,7 @@ fn main() {
             .unwrap_or(barcode.len())
     };
 
-    let answer = std::fs::read("./inputs/day04")
+    let answer = std::fs::read("inputs/day04")
         .unwrap()
         .split(|&c| c == b'\n')
         .map(shortest_squence)
