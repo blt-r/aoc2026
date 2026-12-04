@@ -1,13 +1,12 @@
 fn main() {
     let can_print_in_k = |barcode: &[u8], k: usize| {
         for i in 0..k {
-            let mut locked = None;
+            let mut locked = b'?';
             for &color in barcode.iter().skip(i).step_by(k) {
-                match locked {
-                    _ if color == b'?' => (),
-                    None => locked = Some(color),
-                    Some(c) if c != color => return false,
-                    Some(_) => (),
+                match () {
+                    _ if color == b'?' || locked == color => (),
+                    _ if locked == b'?' => locked = color,
+                    _ => return false,
                 }
             }
         }
