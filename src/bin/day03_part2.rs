@@ -37,5 +37,5 @@ fn main() {
         }
     }
 
-    println!("{}", squares)
+    println!("{}", squares);
 }

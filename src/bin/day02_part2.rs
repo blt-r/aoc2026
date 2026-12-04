@@ -13,5 +13,5 @@ fn main() {
 
     let min_color = program.iter().copied().map(color_order).min().unwrap();
 
-    println!("{}", 6 * program.len() - 6 + min_color)
+    println!("{}", 6 * program.len() - 6 + min_color);
 }

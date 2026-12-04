@@ -29,5 +29,5 @@ fn main() {
 
     let squares = (1..n).map(count_k_squares).sum::<usize>();
 
-    println!("{}", squares)
+    println!("{}", squares);
 }

@@ -24,5 +24,5 @@ fn main() {
         current = next;
     }
 
-    println!("{}", total_dist)
+    println!("{}", total_dist);
 }
