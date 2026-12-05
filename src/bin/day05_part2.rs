@@ -91,13 +91,12 @@ fn main() {
         .unwrap();
 
     let mut reachable = HashSet::new();
-    let mut front = vec![0];
+    let mut stack = vec![0];
 
-    while let Some(n) = front.pop() {
-        for &inst in &isa {
-            let next = exec(n, inst);
-            if reachable.insert(next) {
-                front.push(next);
+    while let Some(n) = stack.pop() {
+        for m in isa.iter().map(|&inst| exec(n, inst)) {
+            if reachable.insert(m) {
+                stack.push(m);
             }
         }
     }
