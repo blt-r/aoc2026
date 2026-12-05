@@ -1,4 +1,4 @@
-use std::{collections::HashSet, str::FromStr};
+use std::collections::HashSet;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 enum Inst {
@@ -10,93 +10,75 @@ enum Inst {
     Bksp,
 }
 
-impl FromStr for Inst {
-    type Err = ();
-    fn from_str(s: &str) -> Result<Self, Self::Err> {
-        let s = s.strip_prefix('[').ok_or(())?;
-        let s = s.strip_suffix(']').ok_or(())?;
+fn parse_inst(s: &str) -> Option<Inst> {
+    let s = s.strip_prefix('[')?;
+    let s = s.strip_suffix(']')?;
 
-        if s == "bksp" {
-            return Ok(Inst::Bksp);
+    match () {
+        _ if s == "bksp" => Some(Inst::Bksp),
+        _ if s == "oct" => Some(Inst::Oct),
+        _ if let Some(s) = s.strip_prefix('*') => Some(Inst::Mul(s.parse().ok()?)),
+        _ if let Some(s) = s.strip_prefix('/') => Some(Inst::Div(s.parse().ok()?)),
+        _ if let &[a, b'-', b'>', b] = s.as_bytes() => {
+            let [a, b] = [a, b].map(|d| d.wrapping_sub(b'0'));
+            (a < 10 && b < 10).then_some(Inst::Replace(a, b))
         }
-
-        if s == "oct" {
-            return Ok(Inst::Oct);
-        }
-
-        if let Some(s) = s.strip_prefix('*') {
-            return Ok(Inst::Mul(s.parse().map_err(|_| ())?));
-        }
-
-        if let Some(s) = s.strip_prefix('/') {
-            return Ok(Inst::Div(s.parse().map_err(|_| ())?));
-        }
-
-        if let Some((a, b)) = s.split_once("->") {
-            return Ok(Inst::Replace(
-                a.parse().map_err(|_| ())?,
-                b.parse().map_err(|_| ())?,
-            ));
-        }
-
-        Ok(Inst::Append(s.parse().map_err(|_| ())?))
+        _ => Some(Inst::Append(s.parse().ok()?)),
     }
 }
 
-impl Inst {
-    fn exec(self, state: u32) -> u32 {
-        let next = match self {
-            Inst::Append(n) => {
-                let mut next = state;
-                let mut shift = n;
-                while shift != 0 {
-                    shift /= 10;
-                    next *= 10;
-                }
-                next + n
+fn exec(state: u32, inst: Inst) -> u32 {
+    let next = match inst {
+        Inst::Append(n) => {
+            let mut next = state;
+            let mut shift = n;
+            while shift != 0 {
+                shift /= 10;
+                next *= 10;
             }
-            Inst::Mul(n) => state * n,
-            Inst::Div(n) => state / n,
-            Inst::Replace(a, b) => {
-                if a as u32 == state {
-                    return b as u32;
-                }
-
-                let mut prev = state;
-                let mut next = 0;
-                let mut order = 1;
-
-                while prev != 0 {
-                    let digit = prev % 10;
-                    let next_digit = if digit == a as u32 { b as u32 } else { digit };
-
-                    prev /= 10;
-                    next += order * next_digit;
-                    order *= 10;
-                }
-
-                next
+            next + n
+        }
+        Inst::Mul(n) => state * n,
+        Inst::Div(n) => state / n,
+        Inst::Replace(a, b) => {
+            if a as u32 == state {
+                return b as u32;
             }
-            Inst::Oct => {
-                let mut prev = state;
-                let mut next = 0;
-                let mut order = 1;
 
-                while prev != 0 {
-                    let oct_digit = prev % 8;
+            let mut prev = state;
+            let mut next = 0;
+            let mut order = 1;
 
-                    prev /= 8;
-                    next += order * oct_digit;
-                    order *= 10;
-                }
+            while prev != 0 {
+                let digit = prev % 10;
+                let next_digit = if digit == a as u32 { b as u32 } else { digit };
 
-                next
+                prev /= 10;
+                next += order * next_digit;
+                order *= 10;
             }
-            Inst::Bksp => state / 10,
-        };
 
-        if next > 9999 { state } else { next }
-    }
+            next
+        }
+        Inst::Oct => {
+            let mut prev = state;
+            let mut next = 0;
+            let mut order = 1;
+
+            while prev != 0 {
+                let oct_digit = prev % 8;
+
+                prev /= 8;
+                next += order * oct_digit;
+                order *= 10;
+            }
+
+            next
+        }
+        Inst::Bksp => state / 10,
+    };
+
+    if next > 9999 { state } else { next }
 }
 
 fn main() {
@@ -104,16 +86,16 @@ fn main() {
 
     let isa = input
         .split(' ')
-        .map(FromStr::from_str)
-        .collect::<Result<Vec<Inst>, ()>>()
+        .map(parse_inst)
+        .collect::<Option<Vec<Inst>>>()
         .unwrap();
 
     let mut reachable = HashSet::new();
     let mut front = vec![0];
 
     while let Some(n) = front.pop() {
-        for inst in &isa {
-            let next = inst.exec(n);
+        for &inst in &isa {
+            let next = exec(n, inst);
             if reachable.insert(next) {
                 front.push(next);
             }
