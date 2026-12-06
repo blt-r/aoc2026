@@ -129,7 +129,7 @@ fn main() {
         |m, (x, y)| (m - x, m - y), // 180deg (flip both ways)
     ];
     let points = (0..n).flat_map(|x| (0..n).map(move |y| (x, y)));
-    let find_point = |p| points.clone().find(|&(x, y)| grid[y][x] + 1 == p).unwrap();
+    let find_point = |id| points.clone().find(|&(x, y)| grid[y][x] + 1 == id).unwrap();
 
     let trans_p1 = (47, 30);
     let trans_p2 = (29, 59);
@@ -161,7 +161,7 @@ fn main() {
     let p2026_s = correct_sym(n - 1, p2026);
 
     let trans_p2026 = (
-        trans_p1.0 + (p2026_s.0 as i32 - p1_s.0 as i32), //
+        trans_p1.0 + (p2026_s.0 as i32 - p1_s.0 as i32),
         trans_p1.1 + (p2026_s.1 as i32 - p1_s.1 as i32),
     );
 
