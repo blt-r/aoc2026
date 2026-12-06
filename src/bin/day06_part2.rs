@@ -118,52 +118,62 @@ fn main() {
     let grid = restore_grid(&graph, n);
 
     // sym(n - 1, x, y) -> (x, y)
-    let symmetries: [fn(usize, usize, usize) -> (usize, usize); 8] = [
-        |_, x, y| (x, y),         // identity
-        |m, x, y| (x, m - y),     // flip vertically
-        |m, x, y| (m - x, y),     // flip horizontally
-        |_, x, y| (y, x),         // flip around main diagonal
-        |m, x, y| (m - y, m - x), // flip around secondary diagonal
-        |m, x, y| (y, m - x),     // 90deg
-        |m, x, y| (m - y, x),     // -90deg
-        |m, x, y| (m - x, m - y), // 180deg (flip both ways)
+    let symmetries: [fn(usize, (usize, usize)) -> (usize, usize); 8] = [
+        |_, (x, y)| (x, y),         // identity
+        |m, (x, y)| (x, m - y),     // flip vertically
+        |m, (x, y)| (m - x, y),     // flip horizontally
+        |_, (x, y)| (y, x),         // flip around main diagonal
+        |m, (x, y)| (m - y, m - x), // flip around secondary diagonal
+        |m, (x, y)| (y, m - x),     // 90deg
+        |m, (x, y)| (m - y, x),     // -90deg
+        |m, (x, y)| (m - x, m - y), // 180deg (flip both ways)
     ];
-
-    let correct_sym = symmetries[7]; // according to the given points and the grid we computed.
-    let grid_under_sym = |x, y| {
-        let (x, y) = correct_sym(n - 1, x, y);
-        grid[y][x]
-    };
-
     let points = (0..n).flat_map(|x| (0..n).map(move |y| (x, y)));
-    let find_point = |p| {
-        points
-            .clone()
-            .find(|&(x, y)| grid_under_sym(x, y) + 1 == p)
-            .unwrap()
-    };
-
-    let p2026 = find_point(2026);
-    let p1 = find_point(1);
+    let find_point = |p| points.clone().find(|&(x, y)| grid[y][x] + 1 == p).unwrap();
 
     let trans_p1 = (47, 30);
-    //let trans_p2 = (29, 59);
-    //let trans_p3 = (56, 35);
+    let trans_p2 = (29, 59);
+    let trans_p3 = (56, 35);
+    let d12 = (trans_p1.0 - trans_p2.0, trans_p1.1 - trans_p1.1);
+    let d23 = (trans_p2.0 - trans_p3.0, trans_p2.1 - trans_p3.1);
+    let d31 = (trans_p3.0 - trans_p1.0, trans_p3.1 - trans_p1.1);
+    let p1 = find_point(1);
+    let p2 = find_point(2);
+    let p3 = find_point(3);
+    let p2026 = find_point(2026);
+
+    let correct_sym = symmetries
+        .into_iter()
+        .find(|sym| {
+            let p1_s = sym(n - 1, p1);
+            let p2_s = sym(n - 1, p2);
+            let p3_s = sym(n - 1, p3);
+
+            let d12_s = (p1_s.0 as i32 - p2_s.0 as i32, p1_s.1 as i32 - p1_s.1 as i32);
+            let d23_s = (p2_s.0 as i32 - p3_s.0 as i32, p2_s.1 as i32 - p3_s.1 as i32);
+            let d31_s = (p3_s.0 as i32 - p1_s.0 as i32, p3_s.1 as i32 - p1_s.1 as i32);
+
+            d12_s == d12 && d23_s == d23 && d31_s == d31
+        })
+        .unwrap();
+
+    let p1_s = correct_sym(n - 1, p1);
+    let p2026_s = correct_sym(n - 1, p2026);
 
     let trans_p2026 = (
-        trans_p1.0 + (p2026.0 - p1.0), //
-        trans_p1.1 + (p2026.1 - p1.1),
+        trans_p1.0 + (p2026_s.0 as i32 - p1_s.0 as i32), //
+        trans_p1.1 + (p2026_s.1 as i32 - p1_s.1 as i32),
     );
 
     println!("{},{}", trans_p2026.0, trans_p2026.1);
 }
 
-fn _print_grid(grid: &[Vec<u16>], sym: fn(usize, usize, usize) -> (usize, usize)) {
+fn _print_grid(grid: &[Vec<u16>], sym: fn(usize, (usize, usize)) -> (usize, usize)) {
     let n = grid.len();
 
     for y in 0..n {
         for x in 0..n {
-            let (x, y) = sym(n - 1, x, y);
+            let (x, y) = sym(n - 1, (x, y));
             let cell = grid[y][x];
 
             if cell == u16::MAX {
