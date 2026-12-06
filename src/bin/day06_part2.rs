@@ -44,13 +44,7 @@ fn parse_graph(input: &str) -> Vec<Neighbours> {
     graph
 }
 
-fn main() {
-    let input = std::fs::read_to_string("inputs/day06").unwrap();
-
-    let graph = parse_graph(&input);
-
-    let lights = graph.len() - graph.iter().filter(|n| n.count == 0).count();
-    let n = lights.isqrt();
+fn restore_grid(graph: &[Neighbours], n: usize) -> Vec<Vec<u16>> {
     let mut grid = vec![vec![u16::MAX; n]; n];
 
     let corner1 = graph.iter().position(|nb| nb.count == 2).unwrap() as u16;
@@ -110,6 +104,18 @@ fn main() {
             grid[y][x] = current;
         }
     }
+
+    grid
+}
+
+fn main() {
+    let input = std::fs::read_to_string("inputs/day06").unwrap();
+
+    let graph = parse_graph(&input);
+
+    let lights = graph.len() - graph.iter().filter(|n| n.count == 0).count();
+    let n = lights.isqrt();
+    let grid = restore_grid(&graph, n);
 
     // sym(n - 1, x, y) -> (x, y)
     let symmetries: [fn(usize, usize, usize) -> (usize, usize); 8] = [
