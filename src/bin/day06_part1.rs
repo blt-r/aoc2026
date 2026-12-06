@@ -52,7 +52,7 @@ fn main() {
     let lights = graph.len() - graph.iter().filter(|n| n.count == 0).count();
     let n = lights.isqrt();
 
-    let mut corner = graph.iter().position(|n| n.count == 2).unwrap() as u16;
+    let mut corner = graph.iter().position(|nb| nb.count == 2).unwrap() as u16;
     let mut top_friend = u16::MAX;
     let mut left_friend = u16::MAX;
 
@@ -72,10 +72,10 @@ fn main() {
         let new_corner = graph
             .iter()
             .enumerate()
-            .position(|(id, n)| {
+            .position(|(id, nb)| {
                 id as u16 != corner
-                    && n.ids.contains(&bottom_friend)
-                    && n.ids.contains(&right_friend)
+                    && nb.ids.contains(&bottom_friend)
+                    && nb.ids.contains(&right_friend)
             })
             .unwrap() as u16;
 
