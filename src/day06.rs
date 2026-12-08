@@ -44,6 +44,45 @@ fn parse_graph(input: &str) -> Vec<Neighbours> {
     graph
 }
 
+pub fn solve_part1(input: String) -> u16 {
+    let graph = parse_graph(&input);
+
+    let lights = graph.len() - graph.iter().filter(|n| n.count == 0).count();
+    let n = lights.isqrt();
+
+    let mut corner = graph.iter().position(|nb| nb.count == 2).unwrap() as u16;
+    let mut top_friend = u16::MAX;
+    let mut left_friend = u16::MAX;
+
+    for _ in 0..(n / 2) {
+        let bottom_friend = graph[corner as usize]
+            .ids
+            .into_iter()
+            .find(|&id| id != top_friend && id != left_friend)
+            .unwrap();
+
+        let right_friend = graph[corner as usize]
+            .ids
+            .into_iter()
+            .find(|&id| id != top_friend && id != left_friend && id != bottom_friend)
+            .unwrap();
+
+        let new_corner = graph
+            .iter()
+            .enumerate()
+            .position(|(id, nb)| {
+                id as u16 != corner
+                    && nb.ids.contains(&bottom_friend)
+                    && nb.ids.contains(&right_friend)
+            })
+            .unwrap() as u16;
+
+        (corner, top_friend, left_friend) = (new_corner, right_friend, bottom_friend)
+    }
+
+    corner + 1
+}
+
 fn restore_grid(graph: &[Neighbours], n: usize) -> Vec<Vec<u16>> {
     let mut grid = vec![vec![u16::MAX; n]; n];
 
@@ -108,9 +147,27 @@ fn restore_grid(graph: &[Neighbours], n: usize) -> Vec<Vec<u16>> {
     grid
 }
 
-fn main() {
-    let input = std::fs::read_to_string("inputs/day06").unwrap();
+fn _print_grid(grid: &[Vec<u16>], sym: fn(usize, (usize, usize)) -> (usize, usize)) {
+    let m = grid.len() - 1;
 
+    for y in 0..m {
+        for x in 0..m {
+            let (x, y) = sym(m, (x, y));
+            let cell = grid[y][x];
+
+            if cell == u16::MAX {
+                print!("  ---")
+            } else if [1, 2, 3, 2026].contains(&(cell + 1)) {
+                print!("{:>5}", cell + 1);
+            } else {
+                print!("   []")
+            }
+        }
+        println!();
+    }
+}
+
+pub fn solve_part2(input: String) -> (i32, i32) {
     let graph = parse_graph(&input);
 
     let lights = graph.len() - graph.iter().filter(|n| n.count == 0).count();
@@ -165,25 +222,31 @@ fn main() {
         trans_p1.1 + (p2026_s.1 as i32 - p1_s.1 as i32),
     );
 
-    println!("{},{}", trans_p2026.0, trans_p2026.1);
+    trans_p2026
 }
 
-fn _print_grid(grid: &[Vec<u16>], sym: fn(usize, (usize, usize)) -> (usize, usize)) {
-    let n = grid.len();
+#[test]
+fn part1_example() {
+    let input = "\
+7-8
+6-9,8
+1-4,6
+5-7,6,2
+9-2,4
+3-1
+8-3";
 
-    for y in 0..n {
-        for x in 0..n {
-            let (x, y) = sym(n - 1, (x, y));
-            let cell = grid[y][x];
+    assert_eq!(solve_part1(input.to_owned()), 6);
+}
 
-            if cell == u16::MAX {
-                print!("  ---")
-            } else if [1, 2, 3, 2026].contains(&(cell + 1)) {
-                print!("{:>5}", cell + 1);
-            } else {
-                print!("   []")
-            }
-        }
-        println!();
-    }
+#[test]
+fn part1() {
+    let input = std::fs::read_to_string("inputs/day06").unwrap();
+    assert_eq!(solve_part1(input), 987);
+}
+
+#[test]
+fn part2() {
+    let input = std::fs::read_to_string("inputs/day06").unwrap();
+    assert_eq!(solve_part2(input), (31, 53));
 }

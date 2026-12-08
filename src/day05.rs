@@ -81,9 +81,34 @@ fn exec(state: u32, inst: Inst) -> u32 {
     if next > 9999 { state } else { next }
 }
 
-fn main() {
-    let input = std::fs::read_to_string("inputs/day05").unwrap();
+pub fn solve_part1(input: String) -> u32 {
+    let isa = input
+        .split(' ')
+        .map(parse_inst)
+        .collect::<Option<Vec<Inst>>>()
+        .unwrap();
 
+    let mut reachable = HashSet::from([0]);
+
+    for &i1 in &isa {
+        let s1 = exec(0, i1);
+        reachable.insert(s1);
+
+        for &i2 in &isa {
+            let s2 = exec(s1, i2);
+            reachable.insert(s2);
+
+            for &i3 in &isa {
+                let s3 = exec(s2, i3);
+                reachable.insert(s3);
+            }
+        }
+    }
+
+    reachable.into_iter().sum()
+}
+
+pub fn solve_part2(input: String) -> u32 {
     let isa = input
         .split(' ')
         .map(parse_inst)
@@ -101,5 +126,29 @@ fn main() {
         }
     }
 
-    println!("{}", reachable.into_iter().sum::<u32>());
+    reachable.into_iter().sum()
+}
+
+#[test]
+fn part1_example() {
+    let input = "[9] [*9] [/2] [1->9] [oct] [bksp]";
+    assert_eq!(solve_part1(input.to_owned()), 4268);
+}
+
+#[test]
+fn part1() {
+    let input = std::fs::read_to_string("inputs/day05").unwrap();
+    assert_eq!(solve_part1(input), 23672);
+}
+
+#[test]
+fn part2_example() {
+    let input = "[9] [*9] [/2] [1->9] [oct] [bksp]";
+    assert_eq!(solve_part2(input.to_owned()), 35332647);
+}
+
+#[test]
+fn part2() {
+    let input = std::fs::read_to_string("inputs/day05").unwrap();
+    assert_eq!(solve_part2(input), 40676585);
 }
