@@ -142,13 +142,30 @@ fn find_coords(
     Some(found)
 }
 
-fn main() {
-    let input = std::fs::read_to_string("inputs/day07").unwrap();
-
+pub fn solve_part1(input: String) -> Coords {
     let (defs, syms) = parse_instructions(&input).unwrap();
     let mut coords_map: Vec<Option<Coords>> = vec![None; defs.len()];
     let shovel = *syms.table.get(&SHOVEL).unwrap();
-    let (x, y) = find_coords(&defs, &mut coords_map, shovel).unwrap();
+    find_coords(&defs, &mut coords_map, shovel).unwrap()
+}
 
-    println!("{},{}", x, y);
+#[test]
+fn part1_example() {
+    let input = "\
+A is at 10606,13707
+B is +17,-161 from A
+C is -91,+60 from D
+E is at 10379,13888
+G is +0,-0 from H
+SHOVEL is between F and C
+F is at 9960,13817
+D is between E and B";
+
+    assert_eq!(solve_part1(input.to_owned()), (10185, 13797));
+}
+
+#[test]
+fn part1() {
+    let input = std::fs::read_to_string("inputs/day07").unwrap();
+    assert_eq!(solve_part1(input), (17179, 18476))
 }
