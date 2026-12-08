@@ -114,8 +114,8 @@ fn parse_instructions(input: &str) -> Option<(Vec<Vec<Definiton>>, SymbolTable)>
     Some((instructions, syms))
 }
 
-fn find_coords(
-    defs: &Vec<Vec<Definiton>>,
+fn find_naive(
+    defs: &[Vec<Definiton>],
     coords_map: &mut Vec<Option<Coords>>,
     loc: LocId,
 ) -> Option<Coords> {
@@ -126,12 +126,12 @@ fn find_coords(
     let compute = |&def| match def {
         Definiton::Coords(coords) => Some(coords),
         Definiton::Offset((dx, dy), from) => {
-            let (x, y) = find_coords(defs, coords_map, from)?;
+            let (x, y) = find_naive(defs, coords_map, from)?;
             Some((x + dx, y + dy))
         }
         Definiton::Between(loc1, loc2) => {
-            let (x1, y1) = find_coords(defs, coords_map, loc1)?;
-            let (x2, y2) = find_coords(defs, coords_map, loc2)?;
+            let (x1, y1) = find_naive(defs, coords_map, loc1)?;
+            let (x2, y2) = find_naive(defs, coords_map, loc2)?;
             Some(((x1 + x2) / 2, (y1 + y2) / 2))
         }
     };
@@ -146,7 +146,60 @@ pub fn solve_part1(input: String) -> Coords {
     let (defs, syms) = parse_instructions(&input).unwrap();
     let mut coords_map: Vec<Option<Coords>> = vec![None; defs.len()];
     let shovel = *syms.table.get(&SHOVEL).unwrap();
-    find_coords(&defs, &mut coords_map, shovel).unwrap()
+    find_naive(&defs, &mut coords_map, shovel).unwrap()
+}
+
+fn find_z3(defs: &[Vec<Definiton>], id: LocId) -> Coords {
+    use z3::ast::Real;
+    let real = |i: i32| Real::from_rational(i as i64, 1);
+
+    let z3_symbols = Vec::from_fn(defs.len(), |loc_id| Real::new_const(loc_id as u32));
+
+    let x_solver = z3::Solver::new();
+    let y_solver = z3::Solver::new();
+
+    let assertions = defs
+        .iter()
+        .enumerate()
+        .flat_map(|(id, id_defs)| id_defs.iter().map(move |&def| (LocId(id as u16), def)));
+
+    for (id, eq) in assertions {
+        let sym = &z3_symbols[id.0 as usize];
+        match eq {
+            Definiton::Coords((x, y)) => {
+                x_solver.assert(sym.eq(real(x)));
+                y_solver.assert(sym.eq(real(y)));
+            }
+            Definiton::Offset((dx, dy), from) => {
+                let from_sym = &z3_symbols[from.0 as usize];
+                x_solver.assert(sym.eq(from_sym + real(dx)));
+                y_solver.assert(sym.eq(from_sym + real(dy)));
+            }
+            Definiton::Between(loc1, loc2) => {
+                // sym = (sym1 + sym2) / 2
+                let sym1 = &z3_symbols[loc1.0 as usize];
+                let sym2 = &z3_symbols[loc2.0 as usize];
+                x_solver.assert((sym * real(2)).eq(sym1 + sym2));
+                y_solver.assert((sym * real(2)).eq(sym1 + sym2));
+            }
+        }
+    }
+
+    let target = &z3_symbols[id.0 as usize];
+
+    let integer_solution =
+        |solver: z3::Solver| solver.solutions(target, true).next().unwrap().approx_f64() as i32;
+
+    let x = integer_solution(x_solver);
+    let y = integer_solution(y_solver);
+
+    (x, y)
+}
+
+pub fn solve_part2(input: String) -> Coords {
+    let (defs, syms) = parse_instructions(&input).unwrap();
+    let giant_x = *syms.table.get(&GIANT_X).unwrap();
+    find_z3(&defs, giant_x)
 }
 
 #[test]
@@ -168,4 +221,10 @@ D is between E and B";
 fn part1() {
     let input = std::fs::read_to_string("inputs/day07").unwrap();
     assert_eq!(solve_part1(input), (17179, 18476))
+}
+
+#[test]
+fn part2() {
+    let input = std::fs::read_to_string("inputs/day07").unwrap();
+    assert_eq!(solve_part2(input), (14955, 13453));
 }
