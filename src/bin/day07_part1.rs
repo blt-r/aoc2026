@@ -1,5 +1,7 @@
 use std::collections::HashMap;
 
+type Coords = (i32, i32);
+
 #[derive(Debug, PartialEq, Eq, Default, Hash, Clone, Copy)]
 struct LocName(u64);
 
@@ -8,12 +10,13 @@ struct LocId(u16);
 
 #[derive(Debug, Clone, Copy)]
 enum Definiton {
-    Coords((i32, i32)),
-    Offset((i32, i32), LocId),
+    Coords(Coords),
+    Offset(Coords, LocId),
     Between(LocId, LocId),
 }
 
 const SHOVEL: LocName = LocName(u64::from_ne_bytes(*b"SHOVEL\0\0"));
+const GIANT_X: LocName = LocName(u64::from_ne_bytes(*b"X\0\0\0\0\0\0\0"));
 
 fn eat_token<'a>(input: &mut &'a str) -> &'a str {
     match input.split_once(|c: char| c.is_ascii_whitespace()) {
@@ -42,7 +45,7 @@ fn parse_loc(input: &mut &str) -> Option<LocName> {
     Some(LocName(u64::from_ne_bytes(buf)))
 }
 
-fn parse_coords(input: &mut &str) -> Option<(i32, i32)> {
+fn parse_coords(input: &mut &str) -> Option<Coords> {
     let coords = eat_token(input);
     let (x, y) = coords.split_once(',')?;
     let coords = (x.parse().ok()?, y.parse().ok()?);
@@ -59,15 +62,13 @@ impl SymbolTable {
         let new = LocId(self.table.len() as u16);
         *self.table.entry(name).or_insert(new)
     }
-
-    fn len(&self) -> usize {
-        self.table.len()
-    }
 }
 
-fn parse_def(input: &mut &str, syms: &mut SymbolTable) -> Option<(bool, LocId, Definiton)> {
-    let lhs_name = parse_loc(input)?;
-    let lhs = syms.get_id(lhs_name);
+fn parse_def(input: &str, syms: &mut SymbolTable) -> Option<(LocId, Definiton)> {
+    let mut state = input;
+    let input = &mut state;
+
+    let lhs = syms.get_id(parse_loc(input)?);
 
     let def = match () {
         _ if eat_prefix(input, "is at ").is_some() => {
@@ -92,59 +93,62 @@ fn parse_def(input: &mut &str, syms: &mut SymbolTable) -> Option<(bool, LocId, D
         () => return None,
     };
 
-    Some((lhs_name == SHOVEL, lhs, def))
+    Some((lhs, def))
 }
 
-fn parse_instructions(input: &str) -> Option<(LocId, Vec<Option<Definiton>>)> {
-    let mut syms = SymbolTable::default();
-    let mut instructions = Vec::<Option<Definiton>>::new();
-    let mut shovel_id = None;
-    let mut input = input;
+fn get_elem<T: Default + Clone>(vec: &mut Vec<T>, id: LocId) -> &mut T {
+    vec.resize(std::cmp::max(vec.len(), (id.0 + 1) as usize), T::default());
+    &mut vec[id.0 as usize]
+}
 
-    while !input.is_empty() {
-        let (is_shovel, lhs, def) = parse_def(&mut input, &mut syms)?;
-        if is_shovel {
-            shovel_id = Some(lhs);
-        }
-        instructions.resize(std::cmp::max(instructions.len(), syms.len()), None);
-        instructions[lhs.0 as usize] = Some(def);
+fn parse_instructions(input: &str) -> Option<(Vec<Vec<Definiton>>, SymbolTable)> {
+    let mut syms = SymbolTable::default();
+    let mut instructions = Vec::<Vec<Definiton>>::new();
+
+    for inst in input.lines() {
+        let (lhs, def) = parse_def(inst, &mut syms)?;
+        get_elem(&mut instructions, lhs).push(def);
     }
 
-    Some((shovel_id?, instructions))
+    get_elem(&mut instructions, LocId(syms.table.len() as u16));
+    Some((instructions, syms))
 }
 
 fn find_coords(
-    defs: &mut Vec<Option<Definiton>>,
-    coords_map: &mut Vec<Option<(i32, i32)>>,
+    defs: &Vec<Vec<Definiton>>,
+    coords_map: &mut Vec<Option<Coords>>,
     loc: LocId,
-) -> (i32, i32) {
+) -> Option<Coords> {
     if let Some(coords) = coords_map[loc.0 as usize] {
-        return coords;
+        return Some(coords);
     }
 
-    let coords = match defs[loc.0 as usize].unwrap() {
-        Definiton::Coords(coords) => coords,
+    let compute = |&def| match def {
+        Definiton::Coords(coords) => Some(coords),
         Definiton::Offset((dx, dy), from) => {
-            let (x, y) = find_coords(defs, coords_map, from);
-            (x + dx, y + dy)
+            let (x, y) = find_coords(defs, coords_map, from)?;
+            Some((x + dx, y + dy))
         }
         Definiton::Between(loc1, loc2) => {
-            let (x1, y1) = find_coords(defs, coords_map, loc1);
-            let (x2, y2) = find_coords(defs, coords_map, loc2);
-            ((x1 + x2) / 2, (y1 + y2) / 2)
+            let (x1, y1) = find_coords(defs, coords_map, loc1)?;
+            let (x2, y2) = find_coords(defs, coords_map, loc2)?;
+            Some(((x1 + x2) / 2, (y1 + y2) / 2))
         }
     };
 
-    coords_map[loc.0 as usize] = Some(coords);
-    coords
+    let found = defs[loc.0 as usize].iter().find_map(compute)?;
+
+    coords_map[loc.0 as usize] = Some(found);
+    Some(found)
 }
 
 fn main() {
     let input = std::fs::read_to_string("inputs/day07").unwrap();
 
-    let (shovel, mut defs) = parse_instructions(&input).unwrap();
-    let mut coords_map: Vec<Option<(i32, i32)>> = vec![None; defs.len()];
-    let (x, y) = find_coords(&mut defs, &mut coords_map, shovel);
+    let (defs, syms) = parse_instructions(&input).unwrap();
+    let mut coords_map: Vec<Option<Coords>> = vec![None; defs.len()];
+    let shovel = *syms.table.get(&SHOVEL).unwrap();
+    let (x, y) = find_coords(&defs, &mut coords_map, shovel).unwrap();
 
     println!("{},{}", x, y);
 }
