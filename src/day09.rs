@@ -145,14 +145,8 @@ fn check_cycles(board: &[Vec<u8>]) -> Status {
     for i in 0..board.len() {
         for j in 0..board[0].len() {
             match board[i][j] {
-                b'.' => {
-                    unknowns += 1;
-                    continue;
-                }
-                b'#' => {
-                    walls += 1;
-                    continue;
-                }
+                b'.' => unknowns += 1,
+                b'#' => walls += 1,
                 b'|' | b'L' => {
                     if board[i - 1][j] != b'.' {
                         uf.union(idx(i, j), idx(i - 1, j));
@@ -231,52 +225,50 @@ fn possible_tiles(board: &[Vec<u8>], i: usize, j: usize) -> impl Iterator<Item =
     values.into_iter().filter_map(|(tile, p)| p.then_some(tile))
 }
 
-fn backtracking(board: &mut [Vec<u8>], backlog: &mut Vec<(usize, usize)>) -> bool {
-    for i in 0..board.len() {
-        for j in 0..board[0].len() {
-            if board[i][j] != b'.' {
-                continue;
-            }
+fn backtracking(
+    board: &mut [Vec<u8>],
+    backlog: &mut Vec<(usize, usize)>,
+    (mut i, mut j): (usize, usize),
+) -> bool {
+    let row = board[0].len();
+    let next = |i, j| if j == row - 1 { (i + 1, 0) } else { (i, j + 1) };
 
-            for tile in possible_tiles(board, i, j) {
-                board[i][j] = tile;
-                let before_singles = backlog.len();
-                eliminate_singles(board, backlog);
-
-                match check_cycles(board) {
-                    Status::Solved => return true,
-                    Status::Invalid => {
-                        // backtrack
-                        board[i][j] = b'.';
-                        for (bi, bj) in backlog.drain(before_singles..) {
-                            board[bi][bj] = b'.';
-                        }
-                    }
-                    Status::Indeterminate => {
-                        if backtracking(board, backlog) {
-                            return true;
-                        }
-
-                        // backtrack
-                        board[i][j] = b'.';
-                        for (bi, bj) in backlog.drain(before_singles..) {
-                            board[bi][bj] = b'.';
-                        }
-                    }
-                }
-            }
-
+    while board[i][j] != b'.' {
+        (i, j) = next(i, j);
+        if i == board.len() {
             return false;
         }
     }
-    true
+
+    for tile in possible_tiles(board, i, j) {
+        board[i][j] = tile;
+        let before_singles = backlog.len();
+        eliminate_singles(board, backlog);
+
+        match check_cycles(board) {
+            Status::Solved => return true,
+            Status::Indeterminate => {
+                if backtracking(board, backlog, next(i, j)) {
+                    return true;
+                }
+            }
+            Status::Invalid => (),
+        }
+
+        board[i][j] = b'.';
+        for (bi, bj) in backlog.drain(before_singles..) {
+            board[bi][bj] = b'.';
+        }
+    }
+
+    return false;
 }
 
 pub fn solve_part2(board: &mut [Vec<u8>]) {
     solve_part1(board);
 
     let mut backlog = Vec::new();
-    backtracking(board, &mut backlog);
+    backtracking(board, &mut backlog, (0, 0));
 }
 
 pub fn compute_cost(board: &[Vec<u8>]) -> u64 {
