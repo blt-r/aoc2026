@@ -19,7 +19,7 @@ fn shortest_squence(barcode: &[u8]) -> usize {
         .unwrap_or(barcode.len())
 }
 
-pub fn solve_part1(input: String) -> usize {
+pub fn solve_part1(input: &str) -> usize {
     let answer = input
         .as_bytes()
         .split(|&c| c == b'\n')
@@ -29,7 +29,7 @@ pub fn solve_part1(input: String) -> usize {
     answer
 }
 
-pub fn solve_part2(input: String) -> usize {
+pub fn solve_part2(input: &str) -> usize {
     let barcode = input.bytes().filter(|&c| c != b'\n').collect::<Vec<_>>();
     shortest_squence(&barcode)
 }
@@ -47,11 +47,11 @@ fn example() {
 #[test]
 fn part1() {
     let input = std::fs::read_to_string("inputs/day04").unwrap();
-    assert_eq!(solve_part1(input), 7823);
+    assert_eq!(solve_part1(&input), 7823);
 }
 
 #[test]
 fn part2() {
     let input = std::fs::read_to_string("inputs/day04").unwrap();
-    assert_eq!(solve_part2(input), 1803);
+    assert_eq!(solve_part2(&input), 1803);
 }

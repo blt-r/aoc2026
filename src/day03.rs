@@ -1,4 +1,4 @@
-pub fn solve_part1(input: String) -> usize {
+pub fn solve_part1(input: &str) -> usize {
     let is_tree = |byte| match byte {
         b'.' => false,
         b'#' => true,
@@ -29,7 +29,7 @@ pub fn solve_part1(input: String) -> usize {
     (1..n).map(count_k_squares).sum::<usize>()
 }
 
-pub fn solve_part2(input: String) -> usize {
+pub fn solve_part2(input: &str) -> usize {
     let is_tree = |byte| match byte {
         b'.' => false,
         b'#' => true,
@@ -79,13 +79,13 @@ fn part1_example() {
 #####
 #####";
 
-    assert_eq!(solve_part1(input.to_owned()), 30);
+    assert_eq!(solve_part1(input), 30);
 }
 
 #[test]
 fn part1() {
     let input = std::fs::read_to_string("inputs/day03").unwrap();
-    assert_eq!(solve_part1(input), 394);
+    assert_eq!(solve_part1(&input), 394);
 }
 
 #[test]
@@ -97,7 +97,7 @@ fn part2_example() {
 #....
 ...#.";
 
-    assert_eq!(solve_part2(input.to_owned()), 1);
+    assert_eq!(solve_part2(input), 1);
 
     let input = "\
 #..#..#
@@ -108,7 +108,7 @@ fn part2_example() {
 .......
 #..#..#";
 
-    assert_eq!(solve_part2(input.to_owned()), 6);
+    assert_eq!(solve_part2(input), 6);
 
     let input = "\
 #.###
@@ -117,11 +117,11 @@ fn part2_example() {
 .#.#.
 .##.#";
 
-    assert_eq!(solve_part2(input.to_owned()), 5);
+    assert_eq!(solve_part2(input), 5);
 }
 
 #[test]
 fn part2() {
     let input = std::fs::read_to_string("inputs/day03").unwrap();
-    assert_eq!(solve_part2(input), 1968);
+    assert_eq!(solve_part2(&input), 1968);
 }

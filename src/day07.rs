@@ -142,7 +142,7 @@ fn find_naive(
     Some(found)
 }
 
-pub fn solve_part1(input: String) -> Coords {
+pub fn solve_part1(input: &str) -> Coords {
     let (defs, syms) = parse_instructions(&input).unwrap();
     let mut coords_map: Vec<Option<Coords>> = vec![None; defs.len()];
     let shovel = *syms.table.get(&SHOVEL).unwrap();
@@ -196,7 +196,7 @@ fn find_z3(defs: &[Vec<Definiton>], id: LocId) -> Coords {
     (x, y)
 }
 
-pub fn solve_part2(input: String) -> Coords {
+pub fn solve_part2(input: &str) -> Coords {
     let (defs, syms) = parse_instructions(&input).unwrap();
     let giant_x = *syms.table.get(&GIANT_X).unwrap();
     find_z3(&defs, giant_x)
@@ -214,17 +214,17 @@ SHOVEL is between F and C
 F is at 9960,13817
 D is between E and B";
 
-    assert_eq!(solve_part1(input.to_owned()), (10185, 13797));
+    assert_eq!(solve_part1(input), (10185, 13797));
 }
 
 #[test]
 fn part1() {
     let input = std::fs::read_to_string("inputs/day07").unwrap();
-    assert_eq!(solve_part1(input), (17179, 18476))
+    assert_eq!(solve_part1(&input), (17179, 18476))
 }
 
 #[test]
 fn part2() {
     let input = std::fs::read_to_string("inputs/day07").unwrap();
-    assert_eq!(solve_part2(input), (14955, 13453));
+    assert_eq!(solve_part2(&input), (14955, 13453));
 }

@@ -81,7 +81,7 @@ fn exec(state: u32, inst: Inst) -> u32 {
     if next > 9999 { state } else { next }
 }
 
-pub fn solve_part1(input: String) -> u32 {
+pub fn solve_part1(input: &str) -> u32 {
     let isa = input
         .split(' ')
         .map(parse_inst)
@@ -108,7 +108,7 @@ pub fn solve_part1(input: String) -> u32 {
     reachable.into_iter().sum()
 }
 
-pub fn solve_part2(input: String) -> u32 {
+pub fn solve_part2(input: &str) -> u32 {
     let isa = input
         .split(' ')
         .map(parse_inst)
@@ -132,23 +132,23 @@ pub fn solve_part2(input: String) -> u32 {
 #[test]
 fn part1_example() {
     let input = "[9] [*9] [/2] [1->9] [oct] [bksp]";
-    assert_eq!(solve_part1(input.to_owned()), 4268);
+    assert_eq!(solve_part1(input), 4268);
 }
 
 #[test]
 fn part1() {
     let input = std::fs::read_to_string("inputs/day05").unwrap();
-    assert_eq!(solve_part1(input), 23672);
+    assert_eq!(solve_part1(&input), 23672);
 }
 
 #[test]
 fn part2_example() {
     let input = "[9] [*9] [/2] [1->9] [oct] [bksp]";
-    assert_eq!(solve_part2(input.to_owned()), 35332647);
+    assert_eq!(solve_part2(input), 35332647);
 }
 
 #[test]
 fn part2() {
     let input = std::fs::read_to_string("inputs/day05").unwrap();
-    assert_eq!(solve_part2(input), 40676585);
+    assert_eq!(solve_part2(&input), 40676585);
 }

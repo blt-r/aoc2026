@@ -44,7 +44,7 @@ fn parse_graph(input: &str) -> Vec<Neighbours> {
     graph
 }
 
-pub fn solve_part1(input: String) -> u16 {
+pub fn solve_part1(input: &str) -> u16 {
     let graph = parse_graph(&input);
 
     let lights = graph.len() - graph.iter().filter(|n| n.count == 0).count();
@@ -147,7 +147,7 @@ fn restore_grid(graph: &[Neighbours], n: usize) -> Vec<Vec<u16>> {
     grid
 }
 
-fn _print_grid(grid: &[Vec<u16>], sym: fn(usize, (usize, usize)) -> (usize, usize)) {
+pub fn print_grid(grid: &[Vec<u16>], sym: fn(usize, (usize, usize)) -> (usize, usize)) {
     let m = grid.len() - 1;
 
     for y in 0..m {
@@ -167,7 +167,7 @@ fn _print_grid(grid: &[Vec<u16>], sym: fn(usize, (usize, usize)) -> (usize, usiz
     }
 }
 
-pub fn solve_part2(input: String) -> (i32, i32) {
+pub fn solve_part2(input: &str) -> (i32, i32) {
     let graph = parse_graph(&input);
 
     let lights = graph.len() - graph.iter().filter(|n| n.count == 0).count();
@@ -236,17 +236,17 @@ fn part1_example() {
 3-1
 8-3";
 
-    assert_eq!(solve_part1(input.to_owned()), 6);
+    assert_eq!(solve_part1(input), 6);
 }
 
 #[test]
 fn part1() {
     let input = std::fs::read_to_string("inputs/day06").unwrap();
-    assert_eq!(solve_part1(input), 987);
+    assert_eq!(solve_part1(&input), 987);
 }
 
 #[test]
 fn part2() {
     let input = std::fs::read_to_string("inputs/day06").unwrap();
-    assert_eq!(solve_part2(input), (31, 53));
+    assert_eq!(solve_part2(&input), (31, 53));
 }

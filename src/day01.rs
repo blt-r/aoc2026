@@ -1,4 +1,4 @@
-pub fn solve_part1(input: String) -> usize {
+pub fn solve_part1(input: &str) -> usize {
     let mut most_common = [(0, 0); 3];
     let mut insert_common = |id, count| {
         for i in 0..most_common.len() {
@@ -26,7 +26,7 @@ pub fn solve_part1(input: String) -> usize {
     most_common[0].0 * most_common[1].0 * most_common[2].0
 }
 
-pub fn solve_part2(input: String) -> usize {
+pub fn solve_part2(input: &str) -> usize {
     let mut least_common = [(0, usize::MAX); 3];
     let mut insert_uncommon = |id, count| {
         for i in 0..least_common.len() {
@@ -58,14 +58,14 @@ pub fn solve_part2(input: String) -> usize {
 fn part1_example() {
     let input =
         "57\n57\n55\n57\n76\n78\n57\n45\n43\n78\n43\n76\n43\n78\n57\n45\n57\n76\n43\n43\n76";
-    let answer = solve_part1(input.to_owned());
+    let answer = solve_part1(input);
     assert_eq!(answer, 186276);
 }
 
 #[test]
 fn part1() {
     let input = std::fs::read_to_string("inputs/day01").unwrap();
-    let answer = solve_part1(input);
+    let answer = solve_part1(&input);
     assert_eq!(answer, 239018234);
 }
 
@@ -73,13 +73,13 @@ fn part1() {
 fn part2_example() {
     let input =
         "57\n57\n55\n57\n76\n78\n57\n45\n43\n78\n43\n76\n43\n78\n57\n45\n57\n76\n43\n43\n76";
-    let answer = solve_part2(input.to_owned());
+    let answer = solve_part2(input);
     assert_eq!(answer, 193050);
 }
 
 #[test]
 fn part2() {
     let input = std::fs::read_to_string("inputs/day01").unwrap();
-    let answer = solve_part2(input);
+    let answer = solve_part2(&input);
     assert_eq!(answer, 136246968);
 }
