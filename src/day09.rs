@@ -134,7 +134,7 @@ fn check_cycles(board: &[Vec<u8>]) -> Status {
     use union_find::UnionFind;
 
     let mut uf =
-        union_find::QuickFindUf::<union_find::UnionBySize>::new(board.len() * board[0].len());
+        union_find::QuickUnionUf::<union_find::UnionBySize>::new(board.len() * board[0].len());
     let idx = |i: usize, j: usize| i * board[0].len() + j;
 
     let mut cycles: usize = 0;
