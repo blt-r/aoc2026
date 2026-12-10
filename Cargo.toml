@@ -4,5 +4,5 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-union-find = "0.4.4"
+disjoint-sets = "0.4.2"
 z3 = "0.25.0"
