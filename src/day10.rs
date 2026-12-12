@@ -1,6 +1,7 @@
 use std::{
     cmp::{PartialOrd, Reverse},
     collections::{BinaryHeap, HashMap, VecDeque, hash_map::Entry},
+    iter::zip,
 };
 
 pub fn parse_input(input: &str) -> Vec<Vec<Vec<u8>>> {
@@ -167,18 +168,14 @@ fn pathfind_area(area: &[Vec<&[u8]>]) -> usize {
         for (dy, dx) in [(-1, 0), (0, 1), (1, 0), (0, -1)] {
             let steps_taken = heapy.steps_taken + 1;
 
-            let robots = heapy
-                .robots
-                .iter()
-                .zip(area)
-                .map(|(&(y, x), block)| {
-                    if block[(y + dy) as usize][(x + dx) as usize] == b'#' {
-                        (y, x)
-                    } else {
-                        ((y + dy), (x + dx))
-                    }
-                })
-                .collect::<Vec<(i32, i32)>>();
+            let robots = zip(&heapy.robots, area)
+                .map(
+                    |(&(y, x), block)| match block[(y + dy) as usize][(x + dx) as usize] {
+                        b'#' => (y, x),
+                        _ => ((y + dy), (x + dx)),
+                    },
+                )
+                .collect::<Vec<_>>();
 
             match g_score.entry(robots.clone()) {
                 Entry::Occupied(entry) if *entry.get() <= steps_taken => {
@@ -188,9 +185,7 @@ fn pathfind_area(area: &[Vec<&[u8]>]) -> usize {
                 Entry::Vacant(entry) => drop(entry.insert(steps_taken)),
             }
 
-            let max_dist_to_goal = robots
-                .iter()
-                .zip(&dists)
+            let max_dist_to_goal = zip(&robots, &dists)
                 .map(|(&(y, x), block)| block[y as usize][x as usize])
                 .max()
                 .unwrap();
