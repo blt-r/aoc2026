@@ -73,39 +73,60 @@ pub fn solve_part1(program: &str) -> i64 {
     acc
 }
 
-/// way too slow, doesn't work
-pub fn solve_part2(program: &str) -> usize {
-    let mut accs = Vec::from([2026]);
-    let mut accs_next = Vec::new();
+pub fn solve_part2(program: &str) -> u64 {
+    let mut ranges = Vec::from([(2026, 2026)]);
+    let mut ranges_next = Vec::new();
+
+    let intersect = |(a1, b1): (i64, i64), (a2, b2): (i64, i64)| {
+        let (a, b) = (Ord::max(a1, a2), Ord::min(b1, b2));
+        (a <= b).then_some((a, b))
+    };
 
     for line in program.split_terminator('\n').rev() {
         let inst = parse_inst(line);
+        let c = inst.add;
 
         match inst.cond {
-            None => accs_next.extend(accs.iter().map(|&next| match inst.negate {
-                true => inst.add - next,
-                false => next - inst.add,
+            None => ranges_next.extend(ranges.iter().map(|&(a, b)| match inst.negate {
+                true => (c - b, c - a),
+                false => (a - c, b - c),
             })),
-            Some(cond) => accs_next.extend(accs.iter().flat_map(|&next| {
-                let prev = match inst.negate {
-                    true => inst.add - next,
-                    false => next - inst.add,
+            Some(cond) => ranges_next.extend(ranges.iter().flat_map(|&(a, b)| {
+                let (a1, b1) = match inst.negate {
+                    true => (c - b, c - a),
+                    false => (a - c, b - c),
                 };
 
-                let then_branch = cond.passes(prev).then_some(prev);
-                let else_branch = (!cond.passes(next)).then_some(next);
+                let (then_range, else_range) = match cond {
+                    Cond::Lt(x) => ((i64::MIN, x - 1), (x, i64::MAX)),
+                    Cond::Gt(x) => ((x + 1, i64::MAX), (i64::MIN, x)),
+                };
+
+                let then_branch = intersect(then_range, (a1, b1));
+                let else_branch = intersect(else_range, (a, b));
 
                 [then_branch, else_branch].into_iter().flatten()
             })),
         };
 
-        accs_next.sort();
-        accs_next.dedup();
-        std::mem::swap(&mut accs, &mut accs_next);
-        accs_next.clear();
+        ranges_next.sort();
+        ranges.clear();
+
+        ranges.push(ranges_next[0]);
+
+        for &next in &ranges_next[1..] {
+            let prev = ranges.last_mut().unwrap();
+            if prev.1 >= next.0 - 1 {
+                prev.1 = next.1;
+            } else {
+                ranges.push(next);
+            }
+        }
+
+        ranges_next.clear();
     }
 
-    accs.len()
+    ranges.into_iter().map(|(a, b)| (b - a + 1) as u64).sum()
 }
 
 #[cfg(test)]
@@ -146,5 +167,5 @@ fn part2_example() {
 fn part2() {
     let input = std::fs::read_to_string("inputs/day11").unwrap();
     let answer = solve_part2(&input);
-    assert_eq!(answer, 0);
+    assert_eq!(answer, 144549295777798);
 }
